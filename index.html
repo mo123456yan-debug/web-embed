@@ -50,6 +50,21 @@
     padding:10px 14px;border-radius:10px;max-width:80%;display:none;line-height:1.6;
   }
   .hint a{color:#9ec2ff}
+  #sideTip{
+    position:fixed;left:0;top:50%;transform:translateY(-50%);
+    z-index:50;background:#fff;border:1px solid var(--line);border-left:none;
+    border-radius:0 12px 12px 0;box-shadow:0 4px 16px rgba(0,0,0,.12);
+    padding:16px 8px 12px;display:flex;align-items:center;gap:6px;
+  }
+  #sideTip.hidden{display:none}
+  #sideTipClose{
+    position:absolute;top:-9px;right:-9px;width:20px;height:20px;padding:0;
+    border-radius:50%;background:var(--text);color:#fff;font-size:13px;line-height:20px;
+  }
+  .sideTip-text{
+    writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
+    font-size:13px;color:var(--text);line-height:1.9;max-height:55vh;
+  }
   @media (max-width:640px){
     .logo{display:none}
     header{flex-wrap:wrap;height:auto;padding:10px;gap:8px}
@@ -71,10 +86,14 @@
     <iframe id="frame" title="内嵌页面" referrerpolicy="no-referrer"></iframe>
     <div class="hint" id="hint"></div>
   </div>
+  <aside id="sideTip">
+    <button id="sideTipClose" aria-label="关闭提示栏">×</button>
+    <div class="sideTip-text">若网页打不开则点击右上角重置按钮</div>
+  </aside>
 
 <script>
   // 默认内嵌地址（后期可在页面顶部直接修改，或改这里的常量）
-  var DEFAULT_URL = "https://757add7a.r1.cpolar.top";
+  var DEFAULT_URL = "https://ad.muawink.cc/index.php/mall/205";
 
   var input = document.getElementById("urlInput");
   var frame = document.getElementById("frame");
@@ -127,6 +146,11 @@
 
   document.getElementById("resetBtn").onclick = function(){
     load(DEFAULT_URL);
+  };
+
+  // 悬浮提示栏：仅本次关闭，不记忆状态，每次打开网站都会重新显示
+  document.getElementById("sideTipClose").onclick = function(){
+    document.getElementById("sideTip").classList.add("hidden");
   };
 
   // 初始化：每次打开都使用线上默认地址（不保留本地记忆）
