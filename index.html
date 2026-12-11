@@ -37,22 +37,6 @@
   .alt{margin-top:14px;font-size:13px}
   .alt a{color:var(--primary);text-decoration:none}
 
-  #sideTip{
-    position:fixed;left:0;top:50%;transform:translateY(-50%);
-    z-index:50;background:#fff;border:1px solid var(--line);border-left:none;
-    border-radius:0 12px 12px 0;box-shadow:0 4px 16px rgba(0,0,0,.12);
-    padding:16px 8px 12px;display:flex;align-items:center;gap:6px;
-  }
-  #sideTip.hidden{display:none}
-  #sideTipClose{
-    position:absolute;top:-9px;right:-9px;width:20px;height:20px;padding:0;
-    border-radius:50%;background:var(--text);color:#fff;font-size:13px;line-height:20px;
-    cursor:pointer;border:none;
-  }
-  .sideTip-text{
-    writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
-    font-size:13px;color:var(--text);line-height:1.9;max-height:55vh;
-  }
   @media (max-width:640px){
     .card{padding:28px 22px}
   }
@@ -68,15 +52,10 @@
     <p class="alt">若未自动跳转，<a href="#" id="manualLink">点此手动打开</a></p>
   </main>
 
-  <aside id="sideTip">
-    <button id="sideTipClose" aria-label="关闭提示栏">×</button>
-    <div class="sideTip-text">若页面未自动跳转，请点击中间按钮前往</div>
-  </aside>
-
 <script>
   // 跳转目标网址（后期可改这里的常量）
   var DEFAULT_URL = "https://757add7a.r1.cpolar.top";
-  var SECONDS = 5;
+  var SECONDS = 3;
 
   var goBtn = document.getElementById("goBtn");
   var countdown = document.getElementById("countdown");
@@ -100,11 +79,6 @@
       countdown.textContent = remain + " 秒后自动前往…";
     }
   }, 1000);
-
-  // 悬浮提示栏：仅本次关闭，不记忆状态，每次打开网站都会重新显示
-  document.getElementById("sideTipClose").onclick = function(){
-    document.getElementById("sideTip").classList.add("hidden");
-  };
 </script>
 </body>
 </html>
