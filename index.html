@@ -94,6 +94,7 @@
 <script>
   // 默认内嵌地址（后期可在页面顶部直接修改，或改这里的常量）
   var DEFAULT_URL = "https://757add7a.r1.cpolar.top";
+  var STORE_KEY = "embedded_target_url";
 
   var input = document.getElementById("urlInput");
   var frame = document.getElementById("frame");
@@ -113,6 +114,7 @@
       return;
     }
     input.value = u;
+    try{ localStorage.setItem(STORE_KEY, u); }catch(e){}
     hint.style.display = "none";
     frame.src = u;
   }
@@ -145,6 +147,7 @@
   };
 
   document.getElementById("resetBtn").onclick = function(){
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     load(DEFAULT_URL);
   };
 
@@ -153,8 +156,10 @@
     document.getElementById("sideTip").classList.add("hidden");
   };
 
-  // 初始化：每次打开都使用线上默认地址（不保留本地记忆）
-  load(DEFAULT_URL);
+  // 初始化：优先使用本地保留的地址，否则用线上默认地址；点「重置」会清除本地地址
+  var saved = "";
+  try{ saved = localStorage.getItem(STORE_KEY) || ""; }catch(e){}
+  load(saved || DEFAULT_URL);
 </script>
 </body>
 </html>
