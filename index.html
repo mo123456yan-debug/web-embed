@@ -107,6 +107,11 @@
     return u;
   }
 
+  // 判断是否与默认内嵌站点同主机（同站才内嵌，其余视为外部网站）
+  function sameHost(u){
+    try{ return new URL(u).host === new URL(DEFAULT_URL).host; }catch(e){ return false; }
+  }
+
   function load(url){
     var u = normalize(url);
     if(!u){
@@ -114,9 +119,14 @@
       return;
     }
     input.value = u;
-    try{ localStorage.setItem(STORE_KEY, u); }catch(e){}
-    hint.style.display = "none";
-    frame.src = u;
+    if(sameHost(u)){
+      try{ localStorage.setItem(STORE_KEY, u); }catch(e){}
+      hint.style.display = "none";
+      frame.src = u;
+    } else {
+      // 非嵌入网站：直接在顶层窗口跳转，不放进 iframe 内嵌
+      location.href = u;
+    }
   }
 
   function showHint(msg){
@@ -151,15 +161,17 @@
     load(DEFAULT_URL);
   };
 
-  // 悬浮提示栏：仅本次关闭，不记忆状态，每次打开网站都会重新显示
+  // 悬浮提示栏：显示 3 秒后自动关闭，也可点 × 手动关闭；不记忆状态，每次打开重新显示
+  var sideTip = document.getElementById("sideTip");
   document.getElementById("sideTipClose").onclick = function(){
-    document.getElementById("sideTip").classList.add("hidden");
+    sideTip.classList.add("hidden");
   };
+  setTimeout(function(){ sideTip.classList.add("hidden"); }, 3000);
 
-  // 初始化：优先使用本地保留的地址，否则用线上默认地址；点「重置」会清除本地地址
+  // 初始化：优先使用本地保留的同站地址，否则用线上默认地址；点「重置」会清除本地地址
   var saved = "";
   try{ saved = localStorage.getItem(STORE_KEY) || ""; }catch(e){}
-  load(saved || DEFAULT_URL);
+  load(sameHost(saved) ? saved : DEFAULT_URL);
 </script>
 </body>
 </html>
