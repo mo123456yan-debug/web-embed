@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>网页内嵌容器</title>
+<title>网页跳转</title>
 <style>
   :root{
-    --bar-h: 56px;
     --bg:#f4f6f8;
     --line:#e2e6ea;
     --primary:#2f6fed;
@@ -18,160 +17,54 @@
   html,body{height:100%}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    background:var(--bg);color:var(--text);display:flex;flex-direction:column;
+    background:var(--bg);color:var(--text);
+    display:flex;align-items:center;justify-content:center;
   }
-  header{
-    height:var(--bar-h);flex:0 0 var(--bar-h);
-    display:flex;align-items:center;gap:10px;
-    padding:0 14px;background:#fff;border-bottom:1px solid var(--line);
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 8px 30px rgba(0,0,0,.10);
+    padding:36px 30px;width:min(92vw,380px);text-align:center;
   }
-  .logo{font-weight:700;font-size:15px;white-space:nowrap;margin-right:4px}
-  .url-wrap{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
-  #urlInput{
-    flex:1;height:36px;padding:0 12px;font-size:14px;
-    border:1px solid var(--line);border-radius:8px;outline:none;min-width:0;
+  .card .icon{font-size:40px;margin-bottom:10px}
+  .card h1{font-size:20px;margin-bottom:8px}
+  .target{font-size:14px;color:var(--muted);word-break:break-all;margin-bottom:22px}
+  .go-btn{
+    width:100%;height:46px;border:none;border-radius:12px;
+    background:var(--primary);color:#fff;font-size:16px;cursor:pointer;
   }
-  #urlInput:focus{border-color:var(--primary)}
-  button{
-    height:36px;padding:0 14px;border:none;border-radius:8px;
-    font-size:14px;cursor:pointer;white-space:nowrap;
-  }
-  .btn-primary{background:var(--primary);color:#fff}
-  .btn-primary:hover{background:var(--primary-hover)}
-  .btn-ghost{background:#f0f2f5;color:var(--text)}
-  .btn-ghost:hover{background:#e6e9ee}
-  .stage{flex:1;position:relative;background:#fff}
-  #frame{
-    position:absolute;inset:0;width:100%;height:100%;border:0;
-  }
-  .hint{
-    position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
-    background:rgba(31,39,51,.88);color:#fff;font-size:13px;
-    padding:10px 14px;border-radius:10px;max-width:80%;display:none;line-height:1.6;
-  }
-  .hint a{color:#9ec2ff}
-  #sideTip{
-    position:fixed;left:0;top:50%;transform:translateY(-50%);
-    z-index:50;background:#fff;border:1px solid var(--line);border-left:none;
-    border-radius:0 12px 12px 0;box-shadow:0 4px 16px rgba(0,0,0,.12);
-    padding:16px 8px 12px;display:flex;align-items:center;gap:6px;
-  }
-  #sideTip.hidden{display:none}
-  #sideTipClose{
-    position:absolute;top:-9px;right:-9px;width:20px;height:20px;padding:0;
-    border-radius:50%;background:var(--text);color:#fff;font-size:13px;line-height:20px;
-  }
-  .sideTip-text{
-    writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;
-    font-size:13px;color:var(--text);line-height:1.9;max-height:55vh;
-  }
+  .go-btn:hover{background:var(--primary-hover)}
+  .alt{margin-top:14px;font-size:13px}
+  .alt a{color:var(--primary);text-decoration:none}
   @media (max-width:640px){
-    .logo{display:none}
-    header{flex-wrap:wrap;height:auto;padding:10px;gap:8px}
-    .url-wrap{flex-basis:100%}
+    .card{padding:28px 22px}
   }
 </style>
 </head>
 <body>
-  <header>
-    <div class="logo">🌐 网页内嵌</div>
-    <div class="url-wrap">
-      <input id="urlInput" type="text" placeholder="输入要内嵌的网址，如 https://example.com" autocomplete="off" spellcheck="false">
-      <button id="loadBtn" class="btn-primary">加载</button>
-      <button id="openBtn" class="btn-ghost">新窗口打开</button>
-      <button id="resetBtn" class="btn-ghost">重置</button>
-    </div>
-  </header>
-  <div class="stage">
-    <iframe id="frame" title="内嵌页面" referrerpolicy="no-referrer"></iframe>
-    <div class="hint" id="hint"></div>
-  </div>
-  <aside id="sideTip">
-    <button id="sideTipClose" aria-label="关闭提示栏">×</button>
-    <div class="sideTip-text">若网页打不开则点击右上角重置按钮</div>
-  </aside>
+  <main class="card">
+    <div class="icon">🌐</div>
+    <h1>正在跳转到目标网站…</h1>
+    <p class="target" id="targetLabel"></p>
+    <button id="goBtn" class="go-btn">立即前往</button>
+    <p class="alt">若未自动跳转，<a href="#" id="manualLink">点此手动打开</a></p>
+  </main>
 
 <script>
-  // 默认内嵌地址（后期可在页面顶部直接修改，或改这里的常量）
+  // 跳转目标网址（后期可改这里的常量）
   var DEFAULT_URL = "https://757add7a.r1.cpolar.top";
-  var STORE_KEY = "embedded_target_url";
 
-  var input = document.getElementById("urlInput");
-  var frame = document.getElementById("frame");
-  var hint = document.getElementById("hint");
+  var goBtn = document.getElementById("goBtn");
+  var targetLabel = document.getElementById("targetLabel");
+  var manualLink = document.getElementById("manualLink");
 
-  function normalize(raw){
-    var u = (raw || "").trim();
-    if(!u) return "";
-    if(!/^https?:\/\//i.test(u)) u = "https://" + u;
-    return u;
-  }
+  targetLabel.textContent = DEFAULT_URL;
+  manualLink.href = DEFAULT_URL;
 
-  // 判断是否与默认内嵌站点同主机（同站才内嵌，其余视为外部网站）
-  function sameHost(u){
-    try{ return new URL(u).host === new URL(DEFAULT_URL).host; }catch(e){ return false; }
-  }
+  function go(){ location.href = DEFAULT_URL; }
+  goBtn.onclick = go;
 
-  function load(url){
-    var u = normalize(url);
-    if(!u){
-      showHint("请输入要内嵌的网址。");
-      return;
-    }
-    input.value = u;
-    if(sameHost(u)){
-      try{ localStorage.setItem(STORE_KEY, u); }catch(e){}
-      hint.style.display = "none";
-      frame.src = u;
-    } else {
-      // 非嵌入网站：直接在顶层窗口跳转，不放进 iframe 内嵌
-      location.href = u;
-    }
-  }
-
-  function showHint(msg){
-    hint.innerHTML = msg;
-    hint.style.display = "block";
-  }
-
-  // 检测目标站点是否禁止被 iframe 内嵌（X-Frame-Options / CSP）
-  frame.addEventListener("load", function(){
-    var current = frame.src;
-    if(!current) return;
-    try{
-      var doc = frame.contentDocument || frame.contentWindow.document;
-      if(!doc || (!doc.body && !doc.head)){
-        showHint("该站点可能禁止被iframe内嵌（返回空白/拒绝连接）。<br>可点击右上角「新窗口打开」直接访问。");
-      }
-    }catch(e){
-      // 跨域无法读取文档属正常；若页面被拦截，部分浏览器会触发错误
-    }
-  });
-
-  document.getElementById("loadBtn").onclick = function(){ load(input.value); };
-  input.addEventListener("keydown", function(e){ if(e.key === "Enter") load(input.value); });
-
-  document.getElementById("openBtn").onclick = function(){
-    var u = normalize(input.value) || DEFAULT_URL;
-    window.open(u, "_blank", "noopener");
-  };
-
-  document.getElementById("resetBtn").onclick = function(){
-    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
-    load(DEFAULT_URL);
-  };
-
-  // 悬浮提示栏：显示 3 秒后自动关闭，也可点 × 手动关闭；不记忆状态，每次打开重新显示
-  var sideTip = document.getElementById("sideTip");
-  document.getElementById("sideTipClose").onclick = function(){
-    sideTip.classList.add("hidden");
-  };
-  setTimeout(function(){ sideTip.classList.add("hidden"); }, 3000);
-
-  // 初始化：优先使用本地保留的同站地址，否则用线上默认地址；点「重置」会清除本地地址
-  var saved = "";
-  try{ saved = localStorage.getItem(STORE_KEY) || ""; }catch(e){}
-  load(sameHost(saved) ? saved : DEFAULT_URL);
+  // 打开页面立即跳转，不等待倒计时；若自动跳转未成功，可点按钮手动前往
+  go();
 </script>
 </body>
 </html>
