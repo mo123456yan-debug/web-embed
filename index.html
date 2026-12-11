@@ -27,7 +27,8 @@
   }
   .card .icon{font-size:40px;margin-bottom:10px}
   .card h1{font-size:20px;margin-bottom:8px}
-  .target{font-size:14px;color:var(--muted);word-break:break-all;margin-bottom:22px}
+  .target{font-size:14px;color:var(--muted);word-break:break-all;margin-bottom:14px}
+  .countdown{font-size:14px;color:var(--primary);margin-bottom:22px}
   .go-btn{
     width:100%;height:46px;border:none;border-radius:12px;
     background:var(--primary);color:#fff;font-size:16px;cursor:pointer;
@@ -43,7 +44,8 @@
 <body>
   <main class="card">
     <div class="icon">🌐</div>
-    <h1>正在跳转到目标网站…</h1>
+    <h1>即将进入下单界面，请稍候</h1>
+    <p class="countdown" id="countdown"></p>
     <p class="target" id="targetLabel"></p>
     <button id="goBtn" class="go-btn">立即前往</button>
     <p class="alt">若未自动跳转，<a href="#" id="manualLink">点此手动打开</a></p>
@@ -61,6 +63,8 @@
   var goBtn = document.getElementById("goBtn");
   var targetLabel = document.getElementById("targetLabel");
   var manualLink = document.getElementById("manualLink");
+  var countdown = document.getElementById("countdown");
+  var SECONDS = 3;
 
   targetLabel.textContent = DEFAULT_URL;
   manualLink.href = DEFAULT_URL;
@@ -68,8 +72,18 @@
   function go(){ location.href = DEFAULT_URL; }
   goBtn.onclick = go;
 
-  // 打开页面立即跳转，不等待倒计时；若自动跳转未成功，可点按钮手动前往
-  go();
+  // 3 秒倒计时后自动跳转；期间可点按钮手动前往
+  var remain = SECONDS;
+  countdown.textContent = remain + " 秒后自动前往…";
+  var timer = setInterval(function(){
+    remain--;
+    if(remain <= 0){
+      clearInterval(timer);
+      go();
+    } else {
+      countdown.textContent = remain + " 秒后自动前往…";
+    }
+  }, 1000);
 </script>
 </body>
 </html>
