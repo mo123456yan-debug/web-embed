@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>网页跳转</title>
+<!-- 预连接目标站，加快跳转后的握手；改目的地时同步修改下面两处域名 -->
+<link rel="preconnect" href="https://757add7a.r1.cpolar.top" crossorigin>
+<link rel="dns-prefetch" href="https://757add7a.r1.cpolar.top">
 <style>
   :root{
     --bg:#f4f6f8;
@@ -36,6 +39,11 @@
   .go-btn:hover{background:var(--primary-hover)}
   .alt{margin-top:14px;font-size:13px}
   .alt a{color:var(--primary);text-decoration:none}
+  .fail-tip{
+    display:none;margin:0 0 14px;padding:10px 12px;border-radius:10px;
+    background:#fff4e5;color:#b25a00;font-size:13px;line-height:1.5;
+  }
+  .fail-tip.show{display:block}
   @media (max-width:640px){
     .card{padding:28px 22px}
   }
@@ -45,8 +53,9 @@
   <main class="card">
     <div class="icon">🌐</div>
     <h1>即将进入下单界面，请稍候</h1>
-    <p class="countdown" id="countdown"></p>
+    <p class="countdown" id="countdown">3 秒后自动前往…</p>
     <p class="target" id="targetLabel"></p>
+    <p class="fail-tip" id="failTip">未能自动跳转，请检查网络后点击下方按钮手动打开</p>
     <button id="goBtn" class="go-btn">立即前往</button>
     <p class="alt">若未自动跳转，<a href="#" id="manualLink">点此手动打开</a></p>
   </main>
@@ -64,12 +73,23 @@
   var targetLabel = document.getElementById("targetLabel");
   var manualLink = document.getElementById("manualLink");
   var countdown = document.getElementById("countdown");
+  var failTip = document.getElementById("failTip");
   var SECONDS = 3;
+  var NAV_TIMEOUT = 4000;
 
   targetLabel.textContent = DEFAULT_URL;
   manualLink.href = DEFAULT_URL;
 
-  function go(){ location.href = DEFAULT_URL; }
+  function go(){
+    // 跳转成功后页面会卸载，下面的回调不会执行；
+    // 若 4 秒后仍停留在本站，判定未离开，显示手动兜底提示
+    setTimeout(function(){
+      if(location.hostname.indexOf("github.io") !== -1){
+        failTip.classList.add("show");
+      }
+    }, NAV_TIMEOUT);
+    location.href = DEFAULT_URL;
+  }
   goBtn.onclick = go;
 
   // 3 秒倒计时后自动跳转；期间可点按钮手动前往
