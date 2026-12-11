@@ -75,7 +75,6 @@
 <script>
   // 默认内嵌地址（后期可在页面顶部直接修改，或改这里的常量）
   var DEFAULT_URL = "https://ad.muawink.cc/index.php/mall/205";
-  var STORE_KEY = "embedded_target_url";
 
   var input = document.getElementById("urlInput");
   var frame = document.getElementById("frame");
@@ -95,7 +94,6 @@
       return;
     }
     input.value = u;
-    try{ localStorage.setItem(STORE_KEY, u); }catch(e){}
     hint.style.display = "none";
     frame.src = u;
   }
@@ -128,14 +126,11 @@
   };
 
   document.getElementById("resetBtn").onclick = function(){
-    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     load(DEFAULT_URL);
   };
 
-  // 初始化：优先读取上次保存的地址，否则用默认地址
-  var saved = "";
-  try{ saved = localStorage.getItem(STORE_KEY) || ""; }catch(e){}
-  load(saved || DEFAULT_URL);
+  // 初始化：每次打开都使用线上默认地址（不保留本地记忆）
+  load(DEFAULT_URL);
 </script>
 </body>
 </html>
